@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 8.4.50-backpatch-00001
+baseline: v8.4.49+backpatch.baseline
+fixes:
+  - cve: CVE-2026-45623
+    upstream_fix_url: https://github.com/postcss/postcss/commit/aaec7b78b3ce2792585b4b300ef1bd5dd5b3e8ad
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-45623
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-postcss/commit/97e3a11
+    basis: backport
+    artifacts:
+      - postcss
+    note: "New in this release; upstream's fix in 8.5.12 (aaec7b7, c64b748). It closes the advisory: PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments."
+tests:
+  commit: 97e3a11eaa57a1050009c26c9a095c63f1324f29
+  command: clean-publish --without-publish, npm pack --ignore-scripts, then uvu -r ts-node/register/transpile-only test over every test file in the tested tree with the packed files laid over, one JUnit test per command from its exit status
+  runtime: Node.js v22.16.0, macOS 27.2 arm64
+  report: postcss-8.4.50-backpatch-00001-tests.zip
+  report_sha256: 52f0e3514187f13b69d530ac8394ca2824f3f50358faf244f028e28568ded42e
+  result: pass
+  note: "upstream's uvu suite (test/*.test.ts and .js) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/previous-map-annotation.test.ts), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with clean-publish --without-publish (upstream's release flow: package.json and README.md cleaned), npm pack --ignore-scripts in its temp dir in a directory named postcss, 52 of npmjs's 55 files for 8.4.49 are identical; the rest are lib/postcss.d.ts, lib/previous-map.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
