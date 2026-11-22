@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 8.4.50-backpatch-00002
+release: 8.4.50-backpatch-00003
 baseline: v8.4.49+backpatch.baseline
 fixes:
   - cve: CVE-2026-45623
@@ -18,7 +18,7 @@ fixes:
     basis: adapted
     artifacts:
       - postcss
-    note: "New in this release; upstream's fix in 8.5.18 (95663d3, 7beca13, 29e9e00), adapted to 8.4.49. It closes the advisory: PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure."
+    note: "Carried from 8.4.50-backpatch-00002; upstream's fix in 8.5.18 (95663d3, 7beca13, 29e9e00), adapted to 8.4.49. It closes the advisory: PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure."
   - cve: CVE-2026-69153
     upstream_fix_url: https://github.com/postcss/postcss/commit/7beca139e70f9075c6b19700fcb00dd8033e5da8
     advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-69153
@@ -26,12 +26,20 @@ fixes:
     basis: adapted
     artifacts:
       - postcss
-    note: "New in this release; upstream's fix in 8.5.23 (95663d3, 7beca13, 29e9e00), adapted to 8.4.49. It closes the advisory: PostCSS: incomplete fix of GHSA-6g55-p6wh-862q — attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset."
+    note: "Carried from 8.4.50-backpatch-00002; upstream's fix in 8.5.23 (95663d3, 7beca13, 29e9e00), adapted to 8.4.49. It closes the advisory: PostCSS: incomplete fix of GHSA-6g55-p6wh-862q — attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset."
+  - cve: CVE-2026-41305
+    upstream_fix_url: https://github.com/postcss/postcss/commit/536c79e4b01e58a3a56b09c3c0cf2323f4b9a28b
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-41305
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-postcss/compare/667d33e~1...18f1807
+    basis: adapted
+    artifacts:
+      - postcss
+    note: "New in this release; upstream's fix in 8.5.10 (536c79e, 7f5c417, 7647a81, 6c9bc73, 6abd674), adapted to 8.4.49. It closes the advisory: PostCSS has XSS via Unescaped </style> in its CSS Stringify Output."
 tests:
-  commit: da6f66a7fe68b4dd987a65c24d926f7df17ef372
+  commit: 18f180790efc4591e6a8b2950eed5cdcd01c9377
   command: clean-publish --without-publish, npm pack --ignore-scripts, then uvu -r ts-node/register/transpile-only test over every test file in the tested tree with the packed files laid over, one JUnit test per command from its exit status
   runtime: Node.js v22.16.0, macOS 27.2 arm64
-  report: postcss-8.4.50-backpatch-00002-tests.zip
-  report_sha256: 4ec0ae80edb807913ec2f255e31ed0d14f35a48a5f961e98ec7b361b1bee6a08
+  report: postcss-8.4.50-backpatch-00003-tests.zip
+  report_sha256: dbc68ee04396426d35626c1ca22341a1c74724e8e7b468106a1b4bc7b9e67b62
   result: pass
-  note: "upstream's uvu suite (test/*.test.ts and .js) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/previous-map.test.ts), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with clean-publish --without-publish (upstream's release flow: package.json and README.md cleaned), npm pack --ignore-scripts in its temp dir in a directory named postcss, 52 of npmjs's 55 files for 8.4.49 are identical; the rest are lib/postcss.d.ts, lib/previous-map.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
+  note: "upstream's uvu suite (test/*.test.ts and .js) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/stringifier.test.js test/map.test.ts), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with clean-publish --without-publish (upstream's release flow: package.json and README.md cleaned), npm pack --ignore-scripts in its temp dir in a directory named postcss, 50 of npmjs's 55 files for 8.4.49 are identical; the rest are lib/postcss.d.ts, lib/previous-map.js, lib/stringifier.js, lib/stringify.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
