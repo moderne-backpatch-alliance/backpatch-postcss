@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 7.0.40-backpatch-00001
+baseline: v7.0.39+backpatch.baseline
+fixes:
+  - cve: CVE-2023-44270
+    upstream_fix_url: https://github.com/postcss/postcss/commit/58cc860b4c1707510c9cd1bc1fa30b423a9ad6c5
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2023-44270
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-postcss/commit/a96137b48f9b
+    basis: adapted
+    artifacts:
+      - postcss
+    note: "New in this release; upstream's fix in 8.4.31 (58cc860b), adapted to 7.0.39: 7.x's tokenizer lists the characters of the pattern upstream extends in another order, so upstream's carriage return is added to 7.x's pattern; the change is otherwise upstream's. The tokenizer now also treats a carriage return inside brackets as a reason not to read them as one brackets token, so a comment opened inside them no longer makes postcss skip rules that browsers still apply. It closes the advisory: PostCSS line return parsing error."
+tests:
+  commit: a96137b48f9b17d8858ada03ad98ef3e497e2b69
+  command: gulp build, clean-publish and npm pack --ignore-scripts, then jest --ci over every test file in the tested tree with the packed files laid over, one JUnit test per command from its exit status
+  runtime: Node.js v22.16.0, macOS 27.2 arm64
+  report: postcss-7.0.40-backpatch-00001-tests.zip
+  report_sha256: 2a3162538d96b978400e7ff01befab8be2d6edcf5cbd590b856162cc53ae8c77
+  result: pass
+  note: "upstream's jest 24 suite (every test/*.test.js) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/parse.test.js), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with gulp build (babel from the tag's yarn.lock) into build/, then clean-publish --without-publish --files docs --clean-docs and npm pack --ignore-scripts in its temp dir in a directory named postcss, 27 of npmjs's 29 files for 7.0.39 are identical; the rest are lib/tokenize.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
