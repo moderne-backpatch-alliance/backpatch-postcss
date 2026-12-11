@@ -1,4 +1,5 @@
 let Stringifier = require('../lib/stringifier')
+let defaultStringify = require('../lib/stringify')
 let Declaration = require('../lib/declaration')
 let AtRule = require('../lib/at-rule')
 let parse = require('../lib/parse')
@@ -190,5 +191,48 @@ it('escapes </style & <!-- with \\3c CSS escape', () => {
       'a {\n' +
       '    color: \\3c /style>' +
       '\\3c /style>}'
+  )
+})
+
+it('escapes </style split between nodes and raws', () => {
+  let payload = ':@x</style><script>alert(1)</script>'
+  expect(parse(payload).toString()).toEqual(
+    ':@x\\3c /style><script>alert(1)</script>'
+  )
+  expect(parse('.user{color:red;' + payload + '}').toString()).toEqual(
+    '.user{color:red;:@x\\3c /style><script>alert(1)</script>}'
+  )
+
+  let root = parse('a{}')
+  root.first.raws.before = '</'
+  root.first.selector = 'STYLE><script>alert(1)</script>'
+  expect(root.toString()).toEqual('\\3c /STYLE><script>alert(1)</script>{}')
+
+  root = new Root()
+  root.append(new Declaration({ prop: 'le>', value: 'a' }))
+  root.first.raws.before = '</sty'
+  root.append(new Declaration({ prop: '-', value: 'b' }))
+  root.last.raws.before = '<!-'
+  expect(root.toString()).toEqual('\\3c /style>: a;\\3c !--: b')
+})
+
+it('keeps < which does not need escaping', () => {
+  let css = 'a<{b:c<}\n@x<;'
+  expect(parse(css).toString()).toEqual(css)
+})
+
+it('escapes only Root output of the default stringifier', () => {
+  let root = parse(':@x</style>')
+  expect(root.first.toString()).toEqual('/style>')
+
+  let chunks = []
+  new Stringifier(chunk => chunks.push(chunk)).stringify(root)
+  expect(chunks).toEqual([':@x<', '/style>'])
+
+  let custom = (node, builder) => new Stringifier(builder).stringify(node)
+  expect(root.toString(custom)).toEqual(':@x</style>')
+  expect(root.toString({ stringify: custom })).toEqual(':@x</style>')
+  expect(root.toString({ stringify: defaultStringify })).toEqual(
+    ':@x\\3c /style>'
   )
 })

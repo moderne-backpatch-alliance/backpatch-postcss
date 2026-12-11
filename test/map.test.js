@@ -575,3 +575,41 @@ it('preserves absolute urls in sources from previous map', () => {
   expect(result2.root.source.input.file).toEqual('http://example.com/b.css')
   expect(result2.map.toJSON().sources).toEqual(['http://example.com/a.css'])
 })
+
+it('escapes </style in output with and without source map', () => {
+  let css = 'a{content:"</style>"}\nb{:@x</style>}'
+  let escaped = 'a{content:"\\3c /style>"}\nb{:@x\\3c /style>}'
+
+  expect(postcss([() => {}]).process(css, { from: 'a.css' }).css).toEqual(
+    escaped
+  )
+
+  let result = postcss([() => {}]).process(css, {
+    from: 'a.css',
+    map: true,
+    to: 'b.css'
+  })
+  expect(result.css.split('\n').slice(0, 2).join('\n')).toEqual(escaped)
+  let map = read(result)
+  expect(map.originalPositionFor({ column: 0, line: 1 })).toEqual({
+    column: 0,
+    line: 1,
+    name: null,
+    source: 'a.css'
+  })
+})
+
+it('keeps precise source map when < needs no escaping', () => {
+  let result = postcss([() => {}]).process('a{content:"<"}\nb{color:red}', {
+    from: 'a.css',
+    map: true,
+    to: 'b.css'
+  })
+  expect(result.css.split('\n')[1]).toEqual('b{color:red}')
+  expect(read(result).originalPositionFor({ column: 2, line: 2 })).toEqual({
+    column: 2,
+    line: 2,
+    name: null,
+    source: 'a.css'
+  })
+})
