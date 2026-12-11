@@ -150,6 +150,19 @@ it('does not load map from outside the from folder', () => {
   expect(input.map).not.toBeDefined()
 })
 
+it('does not load relative map without from', () => {
+  let cwd = path.join(dir, 'subdir')
+  fs.outputFileSync(path.join(cwd, 'previous.map'), map)
+  let previousCwd = process.cwd()
+  try {
+    process.chdir(cwd)
+    let input = parse('a{}\n/*# sourceMappingURL=previous.map */').source.input
+    expect(input.map).not.toBeDefined()
+  } finally {
+    process.chdir(previousCwd)
+  }
+})
+
 it('loads map from outside the from folder with unsafeMap', () => {
   let from = path.join(dir, 'subdir', 'a.css')
   fs.outputFileSync(path.join(dir, 'outside.map'), map)

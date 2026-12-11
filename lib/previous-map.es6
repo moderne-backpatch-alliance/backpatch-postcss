@@ -140,18 +140,14 @@ class PreviousMap {
       let map = this.annotation
       if (file) map = path.join(path.dirname(file), map)
       if (!this.unsafeMap) {
-        if (!/\.map$/i.test(map)) {
+        if (!/\.map$/i.test(map)) return undefined
+        if (!file) return undefined
+
+        let rel = path.relative(path.dirname(file), map)
+        if (
+          rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel)
+        ) {
           return undefined
-        }
-        if (file) {
-          let relativePath = path.relative(path.dirname(file), map)
-          if (
-            relativePath === '..' ||
-            relativePath.startsWith('..' + path.sep) ||
-            path.isAbsolute(relativePath)
-          ) {
-            return undefined
-          }
         }
       }
 
