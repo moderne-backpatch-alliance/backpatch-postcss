@@ -2,6 +2,16 @@ import mozilla from 'source-map'
 import path from 'path'
 import fs from 'fs'
 
+function realPath (file) {
+  try {
+    return fs.realpathSync(file)
+  } catch {
+    // Missing or dangling: keep the literal path. The existsSync() check below
+    // still gates the read, and a path that does not exist cannot escape.
+    return file
+  }
+}
+
 function fromBase64 (str) {
   if (Buffer) {
     return Buffer.from(str, 'base64').toString()
@@ -143,7 +153,9 @@ class PreviousMap {
         if (!/\.map$/i.test(map)) return undefined
         if (!file) return undefined
 
-        let rel = path.relative(path.dirname(file), map)
+        // Compare *resolved* paths: relative() is textual, so without this a
+        // symlink at or below the CSS file's directory points the map outside it.
+        let rel = path.relative(realPath(path.dirname(file)), realPath(map))
         if (
           rel === '..' || rel.startsWith('..' + path.sep) || path.isAbsolute(rel)
         ) {
