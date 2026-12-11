@@ -143,6 +143,16 @@ class PreviousMap {
         if (!/\.map$/i.test(map)) {
           return undefined
         }
+        if (file) {
+          let relativePath = path.relative(path.dirname(file), map)
+          if (
+            relativePath === '..' ||
+            relativePath.startsWith('..' + path.sep) ||
+            path.isAbsolute(relativePath)
+          ) {
+            return undefined
+          }
+        }
       }
 
       this.root = path.dirname(map)

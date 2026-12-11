@@ -134,6 +134,32 @@ it('reads only the last map from annotation', () => {
   expect(root.source.input.map.root).toEqual(dir)
 })
 
+it('does not load map from non-.map file', () => {
+  let from = path.join(dir, 'a.css')
+  fs.outputFileSync(path.join(dir, 'a.txt'), map)
+  let input = parse('a{}\n/*# sourceMappingURL=a.txt */', { from })
+    .source.input
+  expect(input.map).not.toBeDefined()
+})
+
+it('does not load map from outside the from folder', () => {
+  let from = path.join(dir, 'subdir', 'a.css')
+  fs.outputFileSync(path.join(dir, 'outside.map'), map)
+  let input = parse('a{}\n/*# sourceMappingURL=../outside.map */', { from })
+    .source.input
+  expect(input.map).not.toBeDefined()
+})
+
+it('loads map from outside the from folder with unsafeMap', () => {
+  let from = path.join(dir, 'subdir', 'a.css')
+  fs.outputFileSync(path.join(dir, 'outside.map'), map)
+  let input = parse('a{}\n/*# sourceMappingURL=../outside.map */', {
+    from,
+    unsafeMap: true
+  }).source.input
+  expect(input.map.text).toEqual(map)
+})
+
 it('sets unique name for inline map', () => {
   let map2 = {
     version: 3,
