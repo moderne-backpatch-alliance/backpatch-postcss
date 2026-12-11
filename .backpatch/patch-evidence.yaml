@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 7.0.40-backpatch-00003
+release: 7.0.40-backpatch-00004
 baseline: v7.0.39+backpatch.baseline
 fixes:
   - cve: CVE-2023-44270
@@ -26,12 +26,28 @@ fixes:
     basis: adapted
     artifacts:
       - postcss
-    note: "New in this release; upstream's fix in 8.5.12 (aaec7b78, c64b7488), applied to 7.0.39. A file named by a sourceMappingURL annotation in the input CSS is now read only when its path ends in .map, and used only when its content parses as JSON, so CSS can no longer make postcss read an arbitrary file as its previous source map. The new unsafeMap option turns the .map check off; a path returned by a map.prev function is read as before. It closes the advisory: PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments."
+    note: "Carried from 7.0.40-backpatch-00003; upstream's fix in 8.5.12 (aaec7b78, c64b7488), applied to 7.0.39. A file named by a sourceMappingURL annotation in the input CSS is now read only when its path ends in .map, and used only when its content parses as JSON, so CSS can no longer make postcss read an arbitrary file as its previous source map. The new unsafeMap option turns the .map check off; a path returned by a map.prev function is read as before. It closes the advisory: PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments."
+  - cve: CVE-2026-73646
+    upstream_fix_url: https://github.com/postcss/postcss/commit/95663d3eb7ba26f4854dd19d3b4f4425760cf56c
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-73646
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-postcss/compare/f314fb803b0e~1...14c216c6cf51
+    basis: adapted
+    artifacts:
+      - postcss
+    note: "New in this release; upstream's fix in 8.5.18 (95663d3e) with its upstream repairs 7beca139 (8.5.23) and 29e9e00f, applied to 7.0.39. A .map file named by a sourceMappingURL annotation in the input CSS is now read only when it resolves, symbolic links followed, inside the directory of the from option, and not at all without the from option, so CSS can no longer make postcss read a source map file elsewhere on disk. The unsafeMap option turns these checks off; a path returned by a map.prev function is read as before. It closes the advisory: PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure."
+  - cve: CVE-2026-69153
+    upstream_fix_url: https://github.com/postcss/postcss/commit/7beca139e70f9075c6b19700fcb00dd8033e5da8
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-69153
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-postcss/compare/f314fb803b0e~1...14c216c6cf51
+    basis: adapted
+    artifacts:
+      - postcss
+    note: "New in this release; upstream's fix in 8.5.23 (7beca139), applied to 7.0.39 with the CVE-2026-73646 fix it completes. Without the from option, a .map file named by a sourceMappingURL annotation in the input CSS is no longer read, unless the unsafeMap option is set, so CSS processed without from can no longer make postcss read a source map file from the working directory or elsewhere on disk. It closes the advisory: PostCSS: incomplete fix of GHSA-6g55-p6wh-862q, an attacker-controlled sourceMappingURL reads arbitrary .map files when from is unset."
 tests:
-  commit: 21b552b391ac9f32ff34d98086686df3184a04dc
+  commit: 14c216c6cf51d594567c6ebc94bb3ce86824448c
   command: gulp build, clean-publish and npm pack --ignore-scripts, then jest --ci over every test file in the tested tree with the packed files laid over, one JUnit test per command from its exit status
   runtime: Node.js v22.16.0, macOS 27.2 arm64
-  report: postcss-7.0.40-backpatch-00003-tests.zip
-  report_sha256: d3df0ebb63cb7a55eb708e5ec69cb57dd90300692c252375ea29ff46ffab3cc9
+  report: postcss-7.0.40-backpatch-00004-tests.zip
+  report_sha256: 74e5c66f3ff439d841572cd002d5968b7fac0a81546e337f3029b693459925d4
   result: pass
-  note: "upstream's jest 24 suite (every test/*.test.js) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/previous-map-annotation.test.js), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with gulp build (babel from the tag's yarn.lock) into build/, then clean-publish --without-publish --files docs --clean-docs and npm pack --ignore-scripts in its temp dir in a directory named postcss, 23 of npmjs's 29 files for 7.0.39 are identical; the rest are lib/postcss.d.ts, lib/previous-map.js, lib/stringifier.js, lib/stringify.js, lib/tokenize.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
+  note: "upstream's jest 24 suite (every test/*.test.js) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/previous-map.test.js), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with gulp build (babel from the tag's yarn.lock) into build/, then clean-publish --without-publish --files docs --clean-docs and npm pack --ignore-scripts in its temp dir in a directory named postcss, 23 of npmjs's 29 files for 7.0.39 are identical; the rest are lib/postcss.d.ts, lib/previous-map.js, lib/stringifier.js, lib/stringify.js, lib/tokenize.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
