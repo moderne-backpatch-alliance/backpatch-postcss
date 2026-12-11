@@ -221,7 +221,7 @@ it('keeps < which does not need escaping', () => {
   expect(parse(css).toString()).toEqual(css)
 })
 
-it('escapes only Root output of the default stringifier', () => {
+it('escapes only output of the default stringifier', () => {
   let root = parse(':@x</style>')
   expect(root.first.toString()).toEqual('/style>')
 
@@ -235,4 +235,28 @@ it('escapes only Root output of the default stringifier', () => {
   expect(root.toString({ stringify: defaultStringify })).toEqual(
     ':@x\\3c /style>'
   )
+})
+
+it('escapes </style in output of every node type', () => {
+  let root = parse(
+    'a{b:"</style>"}@media </style>{c{}}@x <!--;/* </style> */' +
+      '.user{color:red;:@x</style><script>alert(1)</script>}'
+  )
+  let [rule, media, atrule, comment, user] = root.nodes
+
+  expect(rule.toString()).toEqual('a{b:"\\3c /style>"}')
+  expect(rule.first.toString()).toEqual('b:"\\3c /style>"')
+  expect(media.toString()).toEqual('@media \\3c /style>{c{}}')
+  expect(atrule.toString()).toEqual('@x \\3c !--')
+  expect(comment.toString()).toEqual('/* \\3c /style> */')
+  expect(user.toString()).toEqual(
+    '.user{color:red;:@x\\3c /style><script>alert(1)</script>}'
+  )
+  expect(
+    new Declaration({ prop: 'a', value: '</STYLE>' }).toString()
+  ).toEqual('a: \\3c /STYLE>')
+
+  let css = ''
+  defaultStringify(rule, chunk => (css += chunk))
+  expect(css).toEqual('a{b:"\\3c /style>"}')
 })
