@@ -51,7 +51,7 @@ class PreviousMap {
    */
   consumer () {
     if (!this.consumerCache) {
-      this.consumerCache = new mozilla.SourceMapConsumer(this.text)
+      this.consumerCache = new mozilla.SourceMapConsumer(this.json || this.text)
     }
     return this.consumerCache
   }
@@ -141,7 +141,13 @@ class PreviousMap {
 
       this.root = path.dirname(map)
       if (fs.existsSync && fs.existsSync(map)) {
-        return fs.readFileSync(map, 'utf-8').toString().trim()
+        let unknown = fs.readFileSync(map, 'utf-8').toString().trim()
+        try {
+          this.json = JSON.parse(unknown.replace(/^\)]}'[^\n]*\n/, ''))
+        } catch (e) {
+          return undefined
+        }
+        return unknown
       } else {
         return false
       }
