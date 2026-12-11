@@ -26,6 +26,7 @@ let lighter = postcss(css => {
 })
 
 afterEach(() => {
+  jest.restoreAllMocks()
   if (fs.existsSync(dir)) fs.removeSync(dir)
 })
 
@@ -597,6 +598,19 @@ it('escapes </style in output with and without source map', () => {
     name: null,
     source: 'a.css'
   })
+})
+
+it('does not add invalid mapping on escaping before new line', () => {
+  let warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+  let result = postcss([() => {}]).process('/* <style> */\na{}\n', {
+    from: 'a.css',
+    map: { inline: false },
+    to: 'b.css'
+  })
+  expect(result.css.split('\n').slice(0, 2).join('\n')).toEqual(
+    '/* \\3c style> */\na{}'
+  )
+  expect(warn).not.toHaveBeenCalled()
 })
 
 it('keeps precise source map when < needs no escaping', () => {
