@@ -219,6 +219,10 @@ declare namespace postcss {
      * Source map options
      */
     map?: SourceMapOptions | boolean;
+    /**
+     * Disable source map file protections.
+     */
+    unsafeMap?: boolean;
   }
   interface Syntax {
     /**

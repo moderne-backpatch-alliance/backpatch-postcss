@@ -27,6 +27,7 @@ class PreviousMap {
    * @param {processOptions} [opts] {@link Processor#process} options.
    */
   constructor (css, opts) {
+    if (opts.unsafeMap) this.unsafeMap = true
     this.loadAnnotation(css)
     /**
      * Was source map inlined by data-uri to input CSS.
@@ -138,6 +139,11 @@ class PreviousMap {
     } else if (this.annotation) {
       let map = this.annotation
       if (file) map = path.join(path.dirname(file), map)
+      if (!this.unsafeMap) {
+        if (!/\.map$/i.test(map)) {
+          return undefined
+        }
+      }
 
       this.root = path.dirname(map)
       if (fs.existsSync && fs.existsSync(map)) {
