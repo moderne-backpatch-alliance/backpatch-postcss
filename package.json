@@ -1,6 +1,6 @@
 {
   "name": "postcss",
-  "version": "7.0.40-backpatch-00002",
+  "version": "7.0.40-backpatch-00003",
   "description": "Tool for transforming styles with JS plugins",
   "engines": {
     "node": ">=6.0.0"
