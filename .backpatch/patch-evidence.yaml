@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 7.0.40-backpatch-00002
+release: 7.0.40-backpatch-00003
 baseline: v7.0.39+backpatch.baseline
 fixes:
   - cve: CVE-2023-44270
@@ -18,12 +18,20 @@ fixes:
     basis: adapted
     artifacts:
       - postcss
-    note: "New in this release; upstream's fix in 8.5.10 (536c79e4) with its upstream repairs in 8.5.29 to 8.5.31 (7f5c417f, 7647a810, 6c9bc73d, 6abd6742), applied to 7.0.39. The default stringifier now escapes a style tag or an HTML comment opener in its output as a CSS escape, so CSS that postcss writes into an HTML style element can no longer close that element. It closes the advisory: PostCSS has XSS via an unescaped closing style tag in its CSS stringify output."
+    note: "Carried from 7.0.40-backpatch-00002; upstream's fix in 8.5.10 (536c79e4) with its upstream repairs in 8.5.29 to 8.5.31 (7f5c417f, 7647a810, 6c9bc73d, 6abd6742), applied to 7.0.39. The default stringifier now escapes a style tag or an HTML comment opener in its output as a CSS escape, so CSS that postcss writes into an HTML style element can no longer close that element. It closes the advisory: PostCSS has XSS via an unescaped closing style tag in its CSS stringify output."
+  - cve: CVE-2026-45623
+    upstream_fix_url: https://github.com/postcss/postcss/commit/aaec7b78b3ce2792585b4b300ef1bd5dd5b3e8ad
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-45623
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-postcss/compare/ab9ce5af93ab~1...21b552b391ac
+    basis: adapted
+    artifacts:
+      - postcss
+    note: "New in this release; upstream's fix in 8.5.12 (aaec7b78, c64b7488), applied to 7.0.39. A file named by a sourceMappingURL annotation in the input CSS is now read only when its path ends in .map, and used only when its content parses as JSON, so CSS can no longer make postcss read an arbitrary file as its previous source map. The new unsafeMap option turns the .map check off; a path returned by a map.prev function is read as before. It closes the advisory: PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments."
 tests:
-  commit: 2a8440ebf1f8ab9f34545a7f28d3c4b7ebdddcb6
+  commit: 21b552b391ac9f32ff34d98086686df3184a04dc
   command: gulp build, clean-publish and npm pack --ignore-scripts, then jest --ci over every test file in the tested tree with the packed files laid over, one JUnit test per command from its exit status
   runtime: Node.js v22.16.0, macOS 27.2 arm64
-  report: postcss-7.0.40-backpatch-00002-tests.zip
-  report_sha256: ed0a8d455f3f76176d0210f17efc58e858071caac9f1507f6ec99ec85fc9337c
+  report: postcss-7.0.40-backpatch-00003-tests.zip
+  report_sha256: d3df0ebb63cb7a55eb708e5ec69cb57dd90300692c252375ea29ff46ffab3cc9
   result: pass
-  note: "upstream's jest 24 suite (every test/*.test.js) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/stringifier.test.js test/map.test.js), with this release's production lines reverted at the tested commit: 2 tests, 0 passed, 2 failed, 0 skipped; with them: 2 tests, 2 passed, 0 failed, 0 skipped. Built with gulp build (babel from the tag's yarn.lock) into build/, then clean-publish --without-publish --files docs --clean-docs and npm pack --ignore-scripts in its temp dir in a directory named postcss, 25 of npmjs's 29 files for 7.0.39 are identical; the rest are lib/stringifier.js, lib/stringify.js, lib/tokenize.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
+  note: "upstream's jest 24 suite (every test/*.test.js) on the packed package's files at the tested commit: 1 tests, 1 passed, 0 failed, 0 skipped. The CVE tests (test/previous-map-annotation.test.js), with this release's production lines reverted at the tested commit: 1 tests, 0 passed, 1 failed, 0 skipped; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with gulp build (babel from the tag's yarn.lock) into build/, then clean-publish --without-publish --files docs --clean-docs and npm pack --ignore-scripts in its temp dir in a directory named postcss, 23 of npmjs's 29 files for 7.0.39 are identical; the rest are lib/postcss.d.ts, lib/previous-map.js, lib/stringifier.js, lib/stringify.js, lib/tokenize.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
