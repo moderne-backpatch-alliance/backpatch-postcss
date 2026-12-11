@@ -260,3 +260,22 @@ it('escapes </style in output of every node type', () => {
   defaultStringify(rule, chunk => (css += chunk))
   expect(css).toEqual('a{b:"\\3c /style>"}')
 })
+
+it('calls the builder with every node when escaping', () => {
+  let root = parse('a{}b{color:red}</style>c{}')
+  let chunks = []
+  defaultStringify(root, (chunk, node, type) => {
+    chunks.push([chunk, node && node.type, type])
+  })
+
+  expect(chunks).toEqual([
+    ['a{', 'rule', 'start'],
+    ['}', 'rule', 'end'],
+    ['b{', 'rule', 'start'],
+    ['color:red', 'decl', undefined],
+    ['}', 'rule', 'end'],
+    ['\\3c /style>c{', 'rule', 'start'],
+    ['}', 'rule', 'end']
+  ])
+  expect(chunks.map(chunk => chunk[0]).join('')).toEqual(root.toString())
+})
